@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HETEROGENEOUS-AGENTS — Agent Communication Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Dark Navy Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="7" r="4" stroke="#38bdf8" stroke-width="2.2" fill="#0f172a"/>
+            <circle cx="8" cy="27" r="4" stroke="#38bdf8" stroke-width="2.2" fill="#0f172a"/>
+            <circle cx="28" cy="27" r="4" stroke="#38bdf8" stroke-width="2.2" fill="#0f172a"/>
+            <path d="M15.8 10.5L10.2 23.5M20.2 10.5L25.8 23.5M12 27H24" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">HETEROGENEOUS<br/>AGENTS</div>
+          <div class="brand-sub">Multi-Agent<br/>Interoperability Platform</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Primary Navigation">
+        <button class="nav-item active" data-page="simulator">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="3" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><polygon points="8,7 14,10 8,13" fill="currentColor"/></svg>
+          </span>
+          <span>Simulator</span>
+        </button>
+        <button class="nav-item" data-page="negotiation">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10l4-4 3 3 3-3 4 4M5 12l3 3 2-2 2 2 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>Negotiation Flow</span>
+        </button>
+        <button class="nav-item" data-page="status">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="10" width="3" height="7" rx="1"/><rect x="8.5" y="6" width="3" height="11" rx="1"/><rect x="14" y="3" width="3" height="14" rx="1"/></svg>
+          </span>
+          <span>System Status</span>
+        </button>
+        <button class="nav-item" data-page="logs">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M7 7h6M7 10.5h6M7 14h4" stroke-linecap="round"/></svg>
+          </span>
+          <span>Logs</span>
+        </button>
+        <button class="nav-item" data-page="about">
+          <span class="nav-icon">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.2h.01" stroke-linecap="round"/></svg>
+          </span>
+          <span>About</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="gemini-badge">
+          <span class="g-logo">G</span>
+          <div>
+            <div class="gemini-powered">Powered by</div>
+            <div class="gemini-title">Gemini AI</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <div class="header-robot-badge" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <rect x="4" y="6" width="20" height="16" rx="6" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+              <circle cx="10.5" cy="13.5" r="2" fill="#38bdf8"/>
+              <circle cx="17.5" cy="13.5" r="2" fill="#38bdf8"/>
+              <path d="M14 2v4" stroke="#60a5fa" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="pageTitle">Agent Communication Simulator</h1>
+            <p id="pageSubtitle">Watch our heterogeneous agents communicate in real-time</p>
+          </div>
+        </div>
+        <div class="header-status-pill">
+          <span class="status-dot" id="serverDot"></span>
+          <span id="serverStatusText">Localhost</span>
+          <span class="pill-divider">|</span>
+          <span>Project: <strong>HETEROGENEOUS-AGENTS</strong></span>
+        </div>
+      </header>
+
+      <!-- Shared 3D Robot Stage (visible on Simulator & Negotiation Flow) -->
+      <section class="robot-stage-card" id="robotStageCard">
+        <div class="lab-backdrop">
+          <canvas id="robotCanvas"></canvas>
+
+          <!-- Glowing Directional Arrows Overlay -->
+          <div class="stage-arrows" aria-hidden="true">
+            <div class="arrow-bridge" id="arrowAlphaBeta">
+              <span class="arrow-line"></span>
+              <span class="arrow-packet" id="packetAlphaBeta"></span>
+            </div>
+            <div class="arrow-bridge" id="arrowBetaGamma">
+              <span class="arrow-line"></span>
+              <span class="arrow-packet" id="packetBetaGamma"></span>
+            </div>
+          </div>
+
+          <!-- Agent Identity Cards on Platforms -->
+          <div class="agent-cards-row">
+            <div class="agent-card" id="card-ALPHA" data-agent="ALPHA">
+              <div class="agent-card-head">
+                <span class="agent-badge alpha">A</span>
+                <span class="agent-name">ALPHA</span>
+              </div>
+              <div class="agent-framework">LangGraph-Style</div>
+              <div class="agent-role">Analysis &amp; Negotiation</div>
+              <div class="agent-status-line">
+                <span class="agent-dot online" id="dot-ALPHA"></span>
+                <span id="state-ALPHA">Online</span>
+              </div>
+            </div>
+
+            <div class="agent-card" id="card-BETA" data-agent="BETA">
+              <div class="agent-card-head">
+                <span class="agent-badge beta">B</span>
+                <span class="agent-name">BETA</span>
+              </div>
+              <div class="agent-framework">CrewAI-Style</div>
+              <div class="agent-role">Payment &amp; Negotiation</div>
+              <div class="agent-status-line">
+                <span class="agent-dot online" id="dot-BETA"></span>
+                <span id="state-BETA">Online</span>
+              </div>
+            </div>
+
+            <div class="agent-card" id="card-GAMMA" data-agent="GAMMA">
+              <div class="agent-card-head">
+                <span class="agent-badge gamma">G</span>
+                <span class="agent-name">GAMMA</span>
+              </div>
+              <div class="agent-framework">AutoGen-Style</div>
+              <div class="agent-role">Verification &amp; Analysis</div>
+              <div class="agent-status-line">
+                <span class="agent-dot online" id="dot-GAMMA"></span>
+                <span id="state-GAMMA">Online</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 1: SIMULATOR BOTTOM GRID -->
+      <section class="bottom-grid page-view active" id="page-simulator">
+        <!-- Bottom Left: Send a Message -->
+        <div class="panel-card send-panel">
+          <div class="panel-header">
+            <span class="panel-icon blue">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2L9 11M18 2l-6 16-3-7-7-3 16-6z" stroke-linejoin="round"/></svg>
+            </span>
+            <h2>Send a Message</h2>
+          </div>
+
+          <div class="route-selectors">
+            <label class="select-group">
+              <span>From:</span>
+              <select id="fromSelect">
+                <option value="ALPHA" selected>A  ALPHA</option>
+                <option value="BETA">B  BETA</option>
+                <option value="GAMMA">G  GAMMA</option>
+              </select>
+            </label>
+            <label class="select-group">
+              <span>To:</span>
+              <select id="toSelect">
+                <option value="ALPHA">A  ALPHA</option>
+                <option value="BETA" selected>B  BETA</option>
+                <option value="GAMMA">G  GAMMA</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="message-label" for="messageInput">Message:</label>
+          <textarea id="messageInput" rows="3" placeholder="Enter a message or proposal (e.g., Hello BETA, please evaluate a payment of 30000 USD.)">Hello BETA, please evaluate a payment of 30000 USD.</textarea>
+
+          <div id="sendErrorBanner" class="error-banner hidden"></div>
+
+          <div class="send-actions">
+            <button id="sendBtn" class="btn-primary">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 2L9 11M18 2l-6 16-3-7-7-3 16-6z" stroke-linejoin="round"/></svg>
+              <span>Send Message</span>
+            </button>
+            <button id="clearBtn" class="btn-secondary" type="button">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10a6 6 0 1 0 1.8-4.3L4 7.5M4 3.5v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Middle: Communication Flow -->
+        <div class="panel-card flow-panel">
+          <div class="panel-header">
+            <span class="panel-icon blue">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8l-4 3v-3H5a2 2 0 0 1-2-2V5z"/></svg>
+            </span>
+            <h2>Communication Flow</h2>
+          </div>
+          <div id="communicationFlowList" class="flow-list">
+            <div class="empty-state">Send a message or run Negotiation Flow to observe live structured agent events.</div>
+          </div>
+        </div>
+
+        <!-- Bottom Right: Activity Log -->
+        <div class="panel-card activity-panel">
+          <div class="panel-header dark">
+            <div class="panel-header-left">
+              <span class="panel-icon light">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 5h10M7 10h10M7 15h10M3 5h.01M3 10h.01M3 15h.01" stroke-linecap="round"/></svg>
+              </span>
+              <h2>Activity Log</h2>
+            </div>
+            <span class="live-pill"><span class="live-dot"></span>Live</span>
+          </div>
+          <div id="activityLogList" class="activity-timeline">
+            <div class="empty-state dark">Waiting for agent communication events...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: NEGOTIATION FLOW -->
+      <section class="page-view hidden" id="page-negotiation">
+        <div class="panel-card negotiation-controls">
+          <div class="panel-header">
+            <h2>Three-Agent Negotiation Workflow (ALPHA ↔ BETA → GAMMA)</h2>
+          </div>
+          <div class="neg-form-row">
+            <label>
+              Initial Proposal Amount:
+              <input type="number" id="negAmountInput" value="30000" min="1" step="1000" />
+            </label>
+            <label>
+              Currency:
+              <select id="negCurrencySelect">
+                <option value="USD" selected>USD</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </label>
+            <button id="runNegotiationBtn" class="btn-primary">Run Live Negotiation</button>
+          </div>
+          <div id="negStatusBanner" class="neg-status-banner hidden"></div>
+          <div id="negTranscriptList" class="neg-transcript-grid">
+            <div class="empty-state">Click "Run Live Negotiation" to execute ALPHA → BETA → GAMMA through CommunicationManager and GeminiModel.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: SYSTEM STATUS -->
+      <section class="page-view hidden" id="page-status">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>System Status &amp; Agent Registry</h2>
+            <button id="refreshStatusBtn" class="btn-secondary small">Refresh</button>
+          </div>
+          <div id="systemStatusGrid" class="status-grid"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: LOGS -->
+      <section class="page-view hidden" id="page-logs">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>Backend LoggingMiddleware &amp; Context History</h2>
+            <button id="refreshLogsBtn" class="btn-secondary small">Refresh</button>
+          </div>
+          <div id="fullLogsTableWrap" class="logs-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: ABOUT -->
+      <section class="page-view hidden" id="page-about">
+        <div class="panel-card about-card">
+          <h2>About HETEROGENEOUS-AGENTS</h2>
+          <p>
+            <strong>HETEROGENEOUS-AGENTS</strong> is a Multi-Agent Interoperability Laboratory demonstrating how AI agents built on different frameworks communicate through a Universal Adapter architecture.
+          </p>
+          <div class="about-grid">
+            <div class="about-box">
+              <h3>ALPHA (LangGraph-Style)</h3>
+              <p>Financial analysis &amp; negotiation using state-graph transitions, <code>AlphaPolicy</code>, <code>LangGraphAdapter</code>, and <code>GeminiModel</code>.</p>
+            </div>
+            <div class="about-box">
+              <h3>BETA (CrewAI-Style)</h3>
+              <p>Payment coordination &amp; negotiation using task kickoff execution, <code>BetaPolicy</code>, <code>CrewAIAdapter</code>, and <code>GeminiModel</code>.</p>
+            </div>
+            <div class="about-box">
+              <h3>GAMMA (AutoGen-Style)</h3>
+              <p>Independent evidence &amp; compliance verification using conversational replies, <code>GammaPolicy</code>, <code>AutoGenAdapter</code>, and <code>GeminiModel</code>.</p>
+            </div>
+          </div>
+          <p class="about-foot">
+            Core infrastructure: <code>AgentRegistry</code>, <code>AgentBridge</code>, <code>AgentRuntime</code>, <code>CommunicationManager</code>, <code>A2AServer</code>/<code>A2AClient</code>, <code>MCPClient</code>, and ASGI <code>APIServer</code>.
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

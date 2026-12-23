@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HETEROGENEOUS-AGENTS — Autonomous Negotiation Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="arena-shell">
+    <header class="arena-header">
+      <div class="header-left">
+        <div class="header-badge">3D</div>
+        <div>
+          <h1>Autonomous Three-Robot Negotiation Arena</h1>
+          <p>PDF-Constrained Inter-Institutional Negotiation &bull; ALPHA (LangGraph) &harr; BETA (CrewAI) &rarr; GAMMA (AutoGen)</p>
+        </div>
+      </div>
+      <div class="header-pill">
+        <span class="dot"></span>
+        <span>Isolated Extension</span>
+        <span class="sep">|</span>
+        <span><strong>HETEROGENEOUS-AGENTS</strong></span>
+      </div>
+    </header>
+
+    <!-- 3D Robot Arena Stage -->
+    <section class="stage-card">
+      <canvas id="arenaCanvas"></canvas>
+      <div class="stage-arrows" aria-hidden="true">
+        <div class="arrow-bridge" id="arrowAlphaBeta"><span class="arrow-line"></span><span class="arrow-packet" id="pktAlphaBeta"></span></div>
+        <div class="arrow-bridge" id="arrowBetaGamma"><span class="arrow-line"></span><span class="arrow-packet" id="pktBetaGamma"></span></div>
+      </div>
+      <div class="agent-cards">
+        <div class="agent-card" id="card-ALPHA">
+          <div class="card-head"><span class="badge alpha">A</span><strong>ALPHA</strong></div>
+          <div class="fw">LangGraph-Style &bull; Procurement</div>
+          <div class="constraints" id="constraints-ALPHA">Loading PDF constraints...</div>
+          <div class="status-line"><span class="s-dot" id="dot-ALPHA"></span><span id="state-ALPHA">Ready</span></div>
+        </div>
+        <div class="agent-card" id="card-BETA">
+          <div class="card-head"><span class="badge beta">B</span><strong>BETA</strong></div>
+          <div class="fw">CrewAI-Style &bull; Settlement</div>
+          <div class="constraints" id="constraints-BETA">Loading PDF constraints...</div>
+          <div class="status-line"><span class="s-dot" id="dot-BETA"></span><span id="state-BETA">Ready</span></div>
+        </div>
+        <div class="agent-card" id="card-GAMMA">
+          <div class="card-head"><span class="badge gamma">G</span><strong>GAMMA</strong></div>
+          <div class="fw">AutoGen-Style &bull; Verification</div>
+          <div class="constraints" id="constraints-GAMMA">Loading PDF constraints...</div>
+          <div class="status-line"><span class="s-dot" id="dot-GAMMA"></span><span id="state-GAMMA">Ready</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls + Transcript + Activity Log -->
+    <section class="arena-grid">
+      <div class="panel">
+        <h2>Organization PDF Constraints &amp; Launch</h2>
+        <div class="pdf-uploads">
+          <label class="file-row"><span>ALPHA Policy PDF:</span><input type="file" id="pdf-ALPHA" accept="application/pdf" /></label>
+          <label class="file-row"><span>BETA Policy PDF:</span><input type="file" id="pdf-BETA" accept="application/pdf" /></label>
+          <label class="file-row"><span>GAMMA Policy PDF:</span><input type="file" id="pdf-GAMMA" accept="application/pdf" /></label>
+        </div>
+        <div class="btn-row">
+          <button id="uploadPdfsBtn" class="btn-secondary" type="button">Apply Uploaded PDFs</button>
+          <button id="loadDefaultPdfsBtn" class="btn-secondary" type="button">Reset Sample PDFs</button>
+        </div>
+        <hr class="divider" />
+        <div class="proposal-row">
+          <label>Proposal Amount: <input type="number" id="amountInput" value="30000" min="1" step="1000" /></label>
+          <label>Currency:
+            <select id="currencySelect">
+              <option value="USD" selected>USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </label>
+        </div>
+        <div id="arenaError" class="error-banner hidden"></div>
+        <button id="startArenaBtn" class="btn-primary">Start Autonomous Negotiation</button>
+      </div>
+
+      <div class="panel">
+        <h2>Negotiation Transcript</h2>
+        <div id="finalOutcomeBanner" class="outcome-banner hidden"></div>
+        <div id="transcriptList" class="transcript-list">
+          <div class="empty">Load organization PDFs and click "Start Autonomous Negotiation" to watch ALPHA, BETA, and GAMMA negotiate.</div>
+        </div>
+      </div>
+
+      <div class="panel dark">
+        <div class="dark-head">
+          <h2>Arena Activity Log</h2>
+          <span class="live-pill"><span class="live-dot"></span>Live</span>
+        </div>
+        <div id="arenaLogList" class="log-list">
+          <div class="empty dark">Waiting for autonomous negotiation...</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/static/arena.js"></script>
+</body>
+</html>
